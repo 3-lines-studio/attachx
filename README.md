@@ -1,5 +1,7 @@
 # Attachx
 
+<p align="center"><img src=".github/ax.svg" width="96" height="96" alt="AX ecosystem"></p>
+
 Conversation attachment tool for AX.
 
 Axis sets `AX_WORKSPACE` and `AX_ARTIFACT_DIR` for each run. Enable Attachx in a bot's tool list:
