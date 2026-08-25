@@ -1,0 +1,24 @@
+# Attachx
+
+Conversation attachment tool for AX.
+
+Axis sets `AX_WORKSPACE` and `AX_ARTIFACT_DIR` for each run. Enable Attachx in a bot's tool list:
+
+```text
+attachx
+```
+
+Protocol:
+
+```sh
+attachx describe
+printf '{"path":"/workspace/report.pdf"}' | attachx run attach_file
+```
+
+Attachx accepts non-empty regular files inside `AX_WORKSPACE`, limits them to 25 MB, and copies them into Axis-managed session storage. Interfaces decide how users receive the artifact.
+
+## Test
+
+```sh
+go test ./...
+```
