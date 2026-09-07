@@ -42,7 +42,9 @@ func main() {
 	if err != nil {
 		fail(1, err.Error())
 	}
-	json.NewEncoder(os.Stdout).Encode(map[string]artifact{"artifact": item})
+	if err := json.NewEncoder(os.Stdout).Encode(map[string]artifact{"artifact": item}); err != nil {
+		fail(1, err.Error())
+	}
 }
 
 func attach(path string) (artifact, error) {
@@ -66,7 +68,7 @@ func attach(path string) (artifact, error) {
 	if err != nil {
 		return artifact{}, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	info, err := file.Stat()
 	if err != nil {
 		return artifact{}, err
@@ -94,7 +96,7 @@ func attach(path string) (artifact, error) {
 	_, copyErr := io.Copy(output, io.LimitReader(file, maxSize+1))
 	closeErr := output.Close()
 	if copyErr != nil || closeErr != nil {
-		os.Remove(destination)
+		_ = os.Remove(destination)
 		return artifact{}, errors.New("copy artifact")
 	}
 	buffer := make([]byte, 512)
