@@ -7,13 +7,17 @@ import (
 )
 
 func TestAttachCopiesWorkspaceFile(t *testing.T) {
-	workspace := t.TempDir()
+	root := t.TempDir()
+	workspace := filepath.Join(root, "workspace")
+	if err := os.MkdirAll(workspace, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	artifacts := t.TempDir()
 	path := filepath.Join(workspace, "report.txt")
 	if err := os.WriteFile(path, []byte("report"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("AX_WORKSPACE", workspace)
+	t.Setenv("BOT_ROOT", root)
 	t.Setenv("AX_ARTIFACT_DIR", artifacts)
 	item, err := attach(path)
 	if err != nil {
@@ -29,12 +33,16 @@ func TestAttachCopiesWorkspaceFile(t *testing.T) {
 }
 
 func TestAttachRejectsOutsideWorkspace(t *testing.T) {
-	workspace := t.TempDir()
+	root := t.TempDir()
+	workspace := filepath.Join(root, "workspace")
+	if err := os.MkdirAll(workspace, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	outside := filepath.Join(t.TempDir(), "secret.txt")
 	if err := os.WriteFile(outside, []byte("secret"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("AX_WORKSPACE", workspace)
+	t.Setenv("BOT_ROOT", root)
 	t.Setenv("AX_ARTIFACT_DIR", t.TempDir())
 	if _, err := attach(outside); err == nil {
 		t.Fatal("attached outside file")

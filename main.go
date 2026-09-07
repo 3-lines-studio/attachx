@@ -46,9 +46,13 @@ func main() {
 }
 
 func attach(path string) (artifact, error) {
-	workspace, err := filepath.EvalSymlinks(os.Getenv("AX_WORKSPACE"))
+	root := os.Getenv("BOT_ROOT")
+	if root == "" {
+		return artifact{}, errors.New("BOT_ROOT is required")
+	}
+	workspace, err := filepath.EvalSymlinks(filepath.Join(root, "workspace"))
 	if err != nil {
-		return artifact{}, errors.New("AX_WORKSPACE is required")
+		return artifact{}, errors.New("BOT_ROOT/workspace is required")
 	}
 	source, err := filepath.EvalSymlinks(path)
 	if err != nil {
