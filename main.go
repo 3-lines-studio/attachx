@@ -16,6 +16,16 @@ import (
 
 const maxSize = 25 * 1024 * 1024
 
+func runtimeRoot() string {
+	if d := os.Getenv("BOT_DATA"); d != "" {
+		return d
+	}
+	if r := os.Getenv("BOT_ROOT"); r != "" {
+		return r
+	}
+	return ""
+}
+
 type artifact struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
@@ -48,7 +58,7 @@ func main() {
 }
 
 func attach(path string) (artifact, error) {
-	root := os.Getenv("BOT_ROOT")
+	root := runtimeRoot()
 	if root == "" {
 		return artifact{}, errors.New("BOT_ROOT is required")
 	}
